@@ -1,8 +1,9 @@
 // Game rules live on the server so the browser can't cheat:
 // the timer, the answers, the hints and the score are all decided here.
-// AI-assisted (Claude, Anthropic): run/timer/hint/score/leaderboard logic was added with AI help.
+
 
 const { fetchPuzzle } = require('../services/bananaService');
+const { events, EVENTS } = require('../events/gameEvents');
 const db = require('../db/database');
 
 const TOTAL_LOCKS = 3;
@@ -39,12 +40,21 @@ const topScores = db.prepare(`
 // Returns the user's latest run, closing it as a timeout if the clock has run out.
 function loadRun(userId) {
   const run = latestRun.get(userId);
+
   if (run && run.status === 'active' && Date.now() > run.started_at + TIME_LIMIT_MS) {
     finishRun.run('timeout', run.started_at + TIME_LIMIT_MS, 0, run.id);
+
+    events.publish(EVENTS.RUN_TIMEOUT, {
+      userId,
+      runId: run.id
+    });
+
     return latestRun.get(userId);
   }
+
   return run;
 }
+
 
 // Faster and cleaner runs score higher.
 function calcScore(run, now) {
@@ -147,7 +157,8 @@ function startRun(req, res) {
   clearProgress.run(userId);
   req.session.pending = {};
   req.session.seen = [];
-  insertRun.run(userId, Date.now());
+  const started = insertRun.run(userId, Date.now());
+  events.publish(EVENTS.RUN_STARTED, { userId, runId: Number(started.lastInsertRowid) });
   res.status(201).json(publicState(userId));
 }
 
@@ -180,6 +191,7 @@ function hintLock(req, res) {
 
   puzzle.hints += 1;
   addHint.run(ctx.run.id);
+  events.publish(EVENTS.HINT_USED, { userId: req.session.userId, lockId: ctx.id });
 
   const hint = puzzle.hints === 1
     ? `The missing digit is ${puzzle.solution % 2 === 0 ? 'even' : 'odd'}.`
@@ -204,23 +216,33 @@ function answerLock(req, res) {
   const userId = req.session.userId;
 
   if (value === puzzle.solution) {
-    markSolved.run(userId, ctx.id);
-    delete pendingFor(req)[ctx.id];
+  markSolved.run(userId, ctx.id);
+
+  events.publish(EVENTS.LOCK_SOLVED, {
+    userId,
+    lockId: ctx.id
+  });
+
+  delete pendingFor(req)[ctx.id];
 
     // All locks open: the run is won and the score is saved.
     if (getSolved.all(userId).length === TOTAL_LOCKS) {
       const now = Date.now();
-      finishRun.run('won', now, calcScore(ctx.run, now), ctx.run.id);
+            const score = calcScore(ctx.run, now);
+      finishRun.run('won', now, score, ctx.run.id);
+      events.publish(EVENTS.RUN_WON, { userId, score });
     }
     return res.json({ correct: true, ...publicState(userId) });
   }
 
   addWrong.run(ctx.run.id);
   puzzle.attempts += 1;
+  events.publish(EVENTS.ANSWER_WRONG, { userId, lockId: ctx.id });
 
   // Too many wrong guesses: the lock jams and the puzzle is thrown away.
   const jammed = puzzle.attempts >= MAX_ATTEMPTS;
   if (jammed) delete pendingFor(req)[ctx.id];
+      
 
   res.json({
     correct: false,
