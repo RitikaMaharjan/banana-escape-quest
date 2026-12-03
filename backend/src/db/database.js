@@ -1,5 +1,5 @@
 // SQLite database setup: creates the tables the game needs.
-// AI-assisted (Claude, Anthropic): the table design and the events table were written with AI help.
+
 
 const Database = require('better-sqlite3');
 const fs = require('fs');

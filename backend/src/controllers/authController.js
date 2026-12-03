@@ -1,3 +1,5 @@
+// AI-assisted (Claude, Anthropic):session regeneration, timing-safe login].
+
 const bcrypt = require('bcrypt');
 const db = require('../db/database');
 

@@ -1,5 +1,6 @@
 // Server-Sent Events (SSE): the server PUSHES a message to every open browser.
 // One-way (server -> browser) is all we need, so SSE is simpler than WebSockets.
+// AI-assisted (Claude, Anthropic): [ SSE broadcast].
 
 const clients = new Set();
 

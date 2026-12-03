@@ -2,6 +2,7 @@
 // The controller PUBLISHES an event when something happens.
 // Listeners REACT to it. The controller doesn't know who is listening.
 
+
 const { EventEmitter } = require('events');
 
 const EVENTS = {
@@ -11,6 +12,7 @@ const EVENTS = {
   LOCK_SOLVED: 'lock:solved',
   ANSWER_WRONG: 'answer:wrong',
   HINT_USED: 'hint:used',
+  LOCK_JAMMED: 'lock:jammed',
 };
 
 class GameEvents extends EventEmitter {

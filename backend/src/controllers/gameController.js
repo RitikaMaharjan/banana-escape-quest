@@ -1,5 +1,6 @@
 // Game rules live on the server so the browser can't cheat:
-// the timer, the answers, the hints and the score are all decided here.
+// AI-assisted (Claude, Anthropic): scoring formula (calcScore), hint logic,
+// duplicate-puzzle check (fetchFreshPuzzle), server-side timer and leaderboard query.
 
 
 const { fetchPuzzle } = require('../services/bananaService');
@@ -241,7 +242,10 @@ function answerLock(req, res) {
 
   // Too many wrong guesses: the lock jams and the puzzle is thrown away.
   const jammed = puzzle.attempts >= MAX_ATTEMPTS;
-  if (jammed) delete pendingFor(req)[ctx.id];
+if (jammed) {
+  delete pendingFor(req)[ctx.id];
+  events.publish(EVENTS.LOCK_JAMMED, { userId, lockId: ctx.id });
+}
       
 
   res.json({
