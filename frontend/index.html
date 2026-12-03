@@ -3,10 +3,12 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#e4d3a8">
   <title>Banana Escape Room</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E%F0%9F%8D%8C%3C/text%3E%3C/svg%3E">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Playfair+Display:wght@600;700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700&family=Saira+Stencil+One&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="css/style.css">
 </head>
 <body>
@@ -21,50 +23,75 @@
 
     <header>
       <h1>Banana Escape Room</h1>
-      <p class="subtitle">Solve each puzzle before the clock runs out.</p>
+      <p class="subtitle">Three locks, three minutes. Find the missing digit in each puzzle.</p>
     </header>
 
-    <section id="startCard" class="card center" hidden>
-      <h2 id="startTitle"></h2>
-      <p id="startText" class="muted"></p>
-      <button id="startBtn" class="primary"></button>
-    </section>
-
-    <div id="board" hidden>
-      <section class="status-row">
-        <div><span class="label">Time left</span><strong id="timer">3:00</strong></div>
-        <div><span class="label">Locks open</span><strong id="progress">0 / 3</strong></div>
-      </section>
-
-      <section class="card">
-        <div class="progress-bar"><div id="progressFill"></div></div>
-        <div id="locks"></div>
-        <p id="usedInfo" class="muted small center"></p>
-      </section>
-
-      <section id="puzzleArea" class="card" hidden>
-        <h2 id="puzzleTitle"></h2>
-        <img id="puzzleImage" alt="Puzzle: find the missing digit">
-        <div class="answer-row">
-          <input id="answerInput" type="number" min="0" max="9" placeholder="Missing digit">
-          <button id="submitBtn">Submit</button>
+    <div class="layout">
+      <div class="play">
+        <!-- The door: bolts slide away as locks open, the door swings open when you escape -->
+        <div class="stage" aria-hidden="true">
+          <div id="door" class="door">
+            <div class="door-frame">
+              <div class="door-room"></div>
+              <div class="door-leaf">
+                <b class="bolt"></b>
+                <b class="bolt"></b>
+                <b class="bolt"></b>
+                <i class="knob"></i>
+              </div>
+            </div>
+          </div>
         </div>
-        <div class="hint-row">
-          <span id="attempts" class="muted small"></span>
-          <button id="hintBtn" class="secondary small-btn">Hint (-100 pts)</button>
-        </div>
-        <p id="hintText" class="hint"></p>
-      </section>
 
-      <button id="resetBtn">Restart</button>
+        <section id="startCard" class="card center" hidden>
+          <h2 id="startTitle"></h2>
+          <p id="startText" class="muted"></p>
+          <button id="startBtn" class="primary"></button>
+        </section>
+
+        <div id="board" hidden>
+          <section class="status-row">
+            <div class="timer-box">
+              <span class="label">Time left</span>
+              <strong id="timer">3:00</strong>
+              <div class="timebar"><div id="timeFill"></div></div>
+            </div>
+            <div><span class="label">Locks open</span><strong id="progress">0 / 3</strong></div>
+          </section>
+
+          <section class="card">
+            <div class="progress-bar"><div id="progressFill"></div></div>
+            <div id="locks"></div>
+            <p id="usedInfo" class="muted small center"></p>
+          </section>
+
+          <section id="puzzleArea" class="card" hidden>
+            <h2 id="puzzleTitle"></h2>
+            <img id="puzzleImage" alt="Puzzle: find the missing digit">
+            <div class="answer-row">
+              <input id="answerInput" type="number" min="0" max="9" placeholder="Missing digit">
+              <button id="submitBtn">Submit</button>
+            </div>
+            <div class="hint-row">
+              <span id="attempts" class="muted small"></span>
+              <button id="hintBtn" class="secondary small-btn">Hint (-100 pts)</button>
+            </div>
+            <p id="hintText" class="hint"></p>
+          </section>
+
+          <button id="resetBtn">Restart</button>
+        </div>
+
+        <p id="message" aria-live="polite"></p>
+      </div>
+
+      <aside class="side">
+        <section class="card scoreboard">
+          <h2 class="section-title">Leaderboard <span id="liveDot" class="live">live</span></h2>
+          <ol id="leaderboard" class="leaderboard"></ol>
+        </section>
+      </aside>
     </div>
-
-    <p id="message" aria-live="polite"></p>
-
-    <section class="card">
-      <h2 class="section-title">Leaderboard</h2>
-      <ol id="leaderboard" class="leaderboard"></ol>
-    </section>
   </main>
 
   <script src="js/game.js"></script>
