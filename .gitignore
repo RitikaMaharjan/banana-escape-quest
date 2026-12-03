@@ -1,3 +1,14 @@
+# Dependencies
 node_modules/
+
+# Environment secrets
 .env
+.env.*
+
+# Keep the example environment file
+!.env.example
+
+# Local database
 backend/data/
+*.sqlite
+*.sqlite3

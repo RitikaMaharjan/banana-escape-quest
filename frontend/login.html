@@ -3,35 +3,72 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#0f1d1c">
   <title>Banana Escape Room - Log in</title>
-    <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E%F0%9F%8D%8C%3C/text%3E%3C/svg%3E">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Playfair+Display:wght@600;700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700&family=Saira+Stencil+One&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="css/style.css">
 </head>
 <body>
-  <main class="game">
-    <header>
+  <main class="auth">
+    <!-- Left: the yellow "poster" with the door -->
+    <section class="auth-hero">
       <h1>Banana Escape Room</h1>
-      <p class="subtitle">Log in or create an account to play.</p>
-    </header>
+      <p class="tagline">Three locks, three minutes. Find the missing digit in each puzzle.</p>
 
-    <section class="card">
-      <form id="authForm" class="auth-form">
-        <label for="username">Username</label>
-        <input id="username" class="field" type="text" autocomplete="username" required>
-
-        <label for="password">Password</label>
-        <input id="password" class="field" type="password" autocomplete="current-password" required>
-
-        <div class="auth-buttons">
-          <button type="submit" id="loginBtn" class="primary">Log in</button>
-          <button type="button" id="registerBtn" class="secondary">Create account</button>
+      <div class="alcove" aria-hidden="true">
+        <div id="door" class="door">
+          <div class="door-frame">
+            <div class="door-room"></div>
+            <div class="door-leaf">
+              <b class="bolt"></b>
+              <b class="bolt"></b>
+              <b class="bolt"></b>
+              <i class="knob"></i>
+            </div>
+          </div>
         </div>
-      </form>
+      </div>
+
+      <ol class="steps">
+        <li>Log in and start the clock.</li>
+        <li>Open a lock by finding the missing digit.</li>
+        <li>Open all three before time runs out. Mistakes and hints cost points.</li>
+      </ol>
     </section>
 
-    <p id="message" aria-live="polite"></p>
+    <!-- Right: the form -->
+    <section class="auth-panel">
+      <div class="auth-card">
+        <div class="tabs" role="tablist">
+          <button type="button" id="tabLogin" class="tab active" role="tab" aria-selected="true">Log in</button>
+          <button type="button" id="tabRegister" class="tab" role="tab" aria-selected="false">Create account</button>
+        </div>
+
+        <h2 id="authTitle">Log in to play</h2>
+
+        <form id="authForm" class="auth-form" novalidate>
+          <label for="username">Username</label>
+          <input id="username" class="field" type="text" autocomplete="username" required>
+
+          <label for="password">Password</label>
+          <input id="password" class="field" type="password" autocomplete="current-password" required>
+
+          <div id="confirmRow" hidden>
+            <label for="confirmPassword">Confirm password</label>
+            <input id="confirmPassword" class="field" type="password" autocomplete="new-password">
+          </div>
+
+          <p id="passwordHint" class="field-hint" hidden>Username: 3-20 letters, numbers or underscores. Password: at least 8 characters.</p>
+
+          <p id="message" aria-live="polite"></p>
+
+          <button type="submit" id="authSubmit" class="primary">Log in</button>
+        </form>
+      </div>
+    </section>
   </main>
 
   <script src="js/auth.js"></script>

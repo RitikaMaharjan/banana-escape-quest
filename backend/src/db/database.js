@@ -1,3 +1,6 @@
+// SQLite database setup: creates the tables the game needs.
+
+
 const Database = require('better-sqlite3');
 const fs = require('fs');
 const path = require('path');
@@ -23,6 +26,7 @@ db.exec(`
     PRIMARY KEY (user_id, lock_id),
     FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE
   );
+
   CREATE TABLE IF NOT EXISTS runs (
     id INTEGER PRIMARY KEY AUTOINCREMENT,
     user_id INTEGER NOT NULL,
@@ -33,6 +37,15 @@ db.exec(`
     hints_used INTEGER NOT NULL DEFAULT 0,
     score INTEGER,
     FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE
+  );
+
+  -- Event-driven audit trail: every event the server publishes is stored here.
+  CREATE TABLE IF NOT EXISTS events (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    type TEXT NOT NULL,
+    user_id INTEGER,
+    payload TEXT,
+    created_at INTEGER NOT NULL
   );
 `);
 
